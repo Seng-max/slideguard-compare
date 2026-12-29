@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>SlideGuard · 放映前校样</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="wrap row">
+<strong class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><path fill="#008571" d="M1 3h25v22H1z"/><path fill="#ed8251" d="M10 11h25v22H10z"/><path fill="#0b3631" d="M10 11h16v14H10z"/><path fill="none" stroke="white" stroke-width="2.6" d="m13 18 4 4 7-8"/></svg>SlideGuard</strong>
+<span class="caption">放映前校样</span>
+<div class="spacer"></div><button id="guide">使用说明</button><button id="export" class="solid">导出报告 ↓</button>
+</div></header>
+<main class="wrap">
+<div class="row title"><h1>双机画面对比</h1><span id="badge">示例</span><div class="spacer"></div><button id="demo">载入示例</button></div>
+<p class="hint">分别导入同一份 PPT 在两台电脑导出的 PNG 或 JPEG。所有计算都在本机完成。</p>
+<div class="sources">
+<div class="slot" id="left"><b>A</b><div><strong>基准电脑</strong><small></small></div><button>选择图片</button><input hidden type="file" accept=".png,.jpg,.jpeg" multiple></div>
+<div class="slot" id="right"><b>B</b><div><strong>现场电脑</strong><small></small></div><button>选择图片</button><input hidden type="file" accept=".png,.jpg,.jpeg" multiple></div>
+</div>
+<p hidden id="origin" class="warn" role="alert">检测到不同源文件，请确认两侧是否为同一份 PPTX</p>
+<div class="settings row">
+<label>配对<select id="mode"><option value="number">页号匹配</option><option value="order">自然排序</option></select></label>
+<label>色差容差 <input type="range" id="threshold" min="0" max="120" value="32"><output id="level">32</output></label>
+<label><input type="checkbox" id="noise" checked>忽略散点</label>
+<span class="spacer"></span><span id="notice" role="status"></span>
+</div>
+<div class="desk">
+<aside><div class="row"><strong>页面清单</strong><span class="spacer"></span><label><input id="filter" type="checkbox">仅待查</label></div><div id="summary"></div><div id="pages"></div></aside>
+<section>
+<div class="row toolbar"><strong id="heading"></strong><div class="spacer"></div><button id="inspect" disabled>局部放大</button><div class="seg"><button data-view="pair">并排</button><button data-view="swipe">滑动</button><button data-view="heat">热图</button></div></div>
+<div id="scene"></div>
+<div class="row result"><div><strong id="metric"></strong><p id="detail"></p></div><div class="spacer"></div><label>复核<select id="decision"><option>未复核</option><option>通过</option><option>需修改</option></select></label></div>
+<input id="memo" placeholder="添加本页备注，将随报告一起导出…" maxlength="400" aria-label="本页备注">
+</section>
+</div>
+<footer>建议先检查比例异常和缺页，再逐页查看热图。更换图片或调整算法参数将清除复核记录。</footer>
+</main>
+<dialog id="help"><button id="close">关闭</button><h2>带着两组导出图来校样</h2>
+<ol><li>在原机和会场电脑上分别用 PowerPoint 打开同一份演示文稿，选择「文件 → 另存为 → PNG → 所有幻灯片」。使用不同的输出目录，优先选择相同分辨率。</li>
+<li>分别点 A、B 选择图片，多选全部页；也可拖动多张图片到对应区域。第一次导入会退出示例。</li>
+<li>页号模式取文件名最后一组阿拉伯数字，没有数字时按同名匹配。重复号请整理后重选。自然排序按顺序配对，缺页可能导致后续错配。</li>
+<li>并排核对全貌，滑动分割线看位置变化，热图红色像素表示差异、框线标记最大的六处。像素比例不等于错误概率。</li>
+<li>选择人工结论并添加备注，导出可独立打开的 HTML 报告。报告含文件名和缩略图，分享前请确认内容。关闭页面不保留记录。</li></ol>
+<p>仅检查静态图片，不直接打开 PPTX、PDF，不判断动画、视频、字体名称或硬件投影效果。</p></dialog>
+<dialog id="magnify" aria-labelledby="zoomTitle">
+<div class="row"><strong id="zoomTitle">局部放大</strong><span class="spacer"></span><button id="zoomClose">关闭</button></div>
+<p id="zoomHelp">点击或拖动热图定位，聚焦热图后可用方向键微调。按 Esc 退出。</p>
+<canvas id="locator" tabindex="0" aria-describedby="zoomHelp" aria-label="热图取景框，方向键移动，Home 居中"></canvas>
+<div class="row zoomTools"><label>倍率 <input type="range" id="zoomLevel" min="2" max="8" value="2"><output id="factor"></output></label><span class="spacer"></span><span id="point"></span></div>
+<div class="crops">
+<figure><figcaption>A · 基准电脑</figcaption><canvas id="cropA"></canvas></figure>
+<figure><figcaption>B · 现场电脑</figcaption><canvas id="cropB"></canvas></figure>
+<figure><figcaption>差异热图</figcaption><canvas id="cropHeat"></canvas></figure>
+</div>
+</dialog>
+<noscript>此工具需要启用 JavaScript。</noscript>
+<script src="core.js"></script><script src="app.js"></script>
+</body></html>

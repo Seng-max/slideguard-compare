@@ -1,0 +1,7 @@
+node_modules/
+SlideGuard.html
+.DS_Store
+Thumbs.db
+windows/*.exe
+windows/*.pdb
+*.partial-*/
